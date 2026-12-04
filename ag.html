@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ağ Yönetimi | Kampüs Teknik Destek</title>
+<link rel="stylesheet" href="/static/css/style.css?v=10">
+</head>
+<body>
+
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Ağ Yönetimi</h1>
+                <p>Kampüs ağ arayüzlerini, IP ve MAC adreslerini yönetin.</p>
+            </div>
+
+           <button type="button" class="btn-primary" id="yeniArayuzBtn">
+    + Yeni Ağ Arayüzü
+</button>
+
+        </header>
+
+        <section class="stats-grid">
+
+            <div class="stat-card blue">
+                <span>Toplam Ağ Arayüzü</span>
+                <h2 id="toplam_arayuz">--</h2>
+            </div>
+
+            <div class="stat-card green">
+                <span>IP Tanımlı Arayüzler</span>
+                <h2 id="ip_tanimli">--</h2>
+            </div>
+
+            <div class="stat-card orange">
+                <span>Ağa Kayıtlı Cihazlar</span>
+                <h2 id="aga_kayitli_cihaz">--</h2>
+            </div>
+
+        </section>
+
+        <section class="table-panel">
+
+            <div class="table-header">
+
+                <h3>Ağ Arayüzü Listesi</h3>
+
+                <span id="agKayitSayisi">
+                    Yükleniyor...
+                </span>
+
+            </div>
+
+            <div class="filter-bar">
+
+                <input type="text"
+                       id="agArama"
+                       placeholder="IP, MAC, cihaz veya arayüz ara..."
+                       aria-label="Ağ kaydı ara">
+
+                <select id="agTurFiltre"
+                        aria-label="Cihaz türü">
+                    <option value="">Tüm Cihaz Türleri</option>
+                </select>
+
+                <select id="agKonumFiltre"
+                        aria-label="Konum">
+                    <option value="">Tüm Konumlar</option>
+                </select>
+
+                <select id="ipDurumFiltre"
+                        aria-label="IP durumu">
+                    <option value="">Tüm IP Durumları</option>
+                    <option value="var">IP Tanımlı</option>
+                    <option value="yok">IP Tanımsız</option>
+                </select>
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="agFiltreTemizle">
+                    Temizle
+                </button>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Envanter Kodu</th>
+                            <th>Cihaz Türü</th>
+                            <th>Marka / Model</th>
+                            <th>Arayüz Adı</th>
+                            <th>IP Adresi</th>
+                            <th>MAC Adresi</th>
+                            <th>Konum</th>
+                            <th>IP Durumu</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="agTablosu">
+
+                        <tr>
+                            <td colspan="9" class="empty-state">
+                                Ağ arayüzleri yükleniyor...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Kampüs Teknik Destek ve Arıza Yönetim Sistemi © 2026
+        </footer>
+
+    </main>
+
+<div class="modal-overlay" id="yeniArayuzModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="yeniArayuzBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="yeniArayuzBaslik">
+                Yeni Ağ Arayüzü Ekle
+            </h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="yeniArayuzKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="yeniArayuzForm">
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ request.session['csrf'] }}">
+
+                <div class="form-group">
+
+                    <label for="agCihaz">Cihaz *</label>
+
+                    <select id="agCihaz"
+                            name="varlik_id"
+                            required>
+                        <option value="">
+                            Cihaz seçiniz
+                        </option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="arayuzAdi">
+                        Arayüz Adı *
+                    </label>
+
+                    <input type="text"
+                           id="arayuzAdi"
+                           name="arayuz_adi"
+                           placeholder="Ethernet0"
+                           required>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="ipAdresi">
+                            IP Adresi
+                        </label>
+
+                        <input type="text"
+                               id="ipAdresi"
+                               name="ip_adresi"
+                               placeholder="10.10.1.50">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="macAdresi">
+                            MAC Adresi *
+                        </label>
+
+                        <input type="text"
+                               id="macAdresi"
+                               name="mac_adresi"
+                               placeholder="02:00:00:00:00:09"
+                               maxlength="17"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <div class="description-panel">
+
+                    <h4>Bilgilendirme</h4>
+
+                    <p>
+                        IP adresi isteğe bağlıdır.
+                        MAC adresi ve arayüz adı zorunludur.
+                        Tekrarlanan IP ve MAC adreslerine
+                        izin verilmez.
+                    </p>
+
+                </div>
+
+                <div id="agFormMesaj"
+                     role="alert"
+                     hidden></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="yeniArayuzVazgec">
+                    Vazgeç
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="arayuzKaydet"
+                        disabled>
+                    Arayüzü Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="modal-overlay" id="agDuzenleModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="agDuzenleBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="agDuzenleBaslik">
+                Ağ Arayüzünü Düzenle
+            </h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="agDuzenleKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="agDuzenleForm">
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       id="duzenleArayuzId">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ request.session['csrf'] }}">
+
+                <div class="form-group">
+
+                    <label for="duzenleAgCihaz">
+                        Bağlı Cihaz
+                    </label>
+
+                    <input type="text"
+                           id="duzenleAgCihaz"
+                           readonly>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="duzenleArayuzAdi">
+                        Arayüz Adı *
+                    </label>
+
+                    <input type="text"
+                           id="duzenleArayuzAdi"
+                           name="arayuz_adi"
+                           required>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="duzenleIpAdresi">
+                            IP Adresi
+                        </label>
+
+                        <input type="text"
+                               id="duzenleIpAdresi"
+                               name="ip_adresi">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="duzenleMacAdresi">
+                            MAC Adresi *
+                        </label>
+
+                        <input type="text"
+                               id="duzenleMacAdresi"
+                               name="mac_adresi"
+                               maxlength="17"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <div class="description-panel">
+
+                    <h4>Bilgilendirme</h4>
+
+                    <p>
+                        Bağlı cihaz değiştirilemez.
+                        Arayüz adı, IP ve MAC adresleri
+                        güncellenebilir.
+                        Tekrarlanan adreslere izin verilmez.
+                    </p>
+
+                </div>
+
+                <div id="agDuzenleMesaj"
+                     role="alert"
+                     hidden></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="agDuzenleVazgec">
+                    Vazgeç
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="agDuzenleKaydet"
+                        disabled>
+                    Değişiklikleri Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+<input type="hidden"
+       id="agSilmeCsrf"
+       value="{{ request.session['csrf'] }}"
+       data-yonetici="{{ '1' if 'Yönetici' in request.session['kullanici']['roller'] else '0' }}">
+
+
+<script src="/static/js/ag.js?v=4"></script>
+</body>
+</html>

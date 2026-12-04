@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap | Kampüs Teknik Destek</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="login-page">
+
+    <div class="login-layout">
+
+        <div class="login-banner">
+
+            <div class="login-brand">
+                <h1>KAMPÜS</h1>
+                <p>Teknik Destek Sistemi</p>
+            </div>
+
+            <div class="login-banner-content">
+                <h2>Kampüsünüzü Tek Merkezden Yönetin.</h2>
+
+                <p>
+                    Cihaz envanteri, ağ yönetimi, arıza
+                    talepleri ve bakım süreçleri için
+                    merkezi yönetim sistemi.
+                </p>
+
+                <div class="login-feature">
+                    ✓ Arıza ve Talep Yönetimi
+                </div>
+
+                <div class="login-feature">
+                    ✓ Cihaz ve Ağ Envanteri
+                </div>
+
+                <div class="login-feature">
+                    ✓ Bakım ve Raporlama
+                </div>
+
+                <div class="login-feature">
+                    ✓ Rol Tabanlı Yetkilendirme
+                </div>
+            </div>
+
+            <div class="login-banner-footer">
+                Marmara Üniversitesi © 2026
+            </div>
+
+        </div>
+
+        <div class="login-form-area">
+
+            <div class="login-card">
+
+                <h2>Hoş Geldiniz</h2>
+
+                <p class="login-subtitle">
+                    Devam etmek için hesabınıza giriş yapın.
+                </p>
+
+                {% if hata %}
+                    <div class="login-error" role="alert">
+                        {{ hata }}
+                    </div>
+                {% endif %}
+
+                <form action="/login" method="POST">
+                    <input type="hidden" name="csrf" value="{{ csrf }}">
+
+                    <div class="form-group">
+                        <label for="eposta">E-posta Adresi</label>
+
+                        <input
+                            type="email"
+                            id="eposta"
+                            name="eposta"
+                            placeholder="E-posta adresinizi girin"
+                            autocomplete="username"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sifre">Şifre</label>
+
+                        <input
+                            type="password"
+                            id="sifre"
+                            name="sifre"
+                            placeholder="Şifrenizi girin"
+                            autocomplete="current-password"
+                            required>
+                    </div>
+
+                    <button type="submit" class="login-button">
+                        Giriş Yap
+                    </button>
+
+                </form>
+
+                <div class="login-help">
+                    Giriş sorunu yaşıyorsanız sistem
+                    yöneticinizle iletişime geçin.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

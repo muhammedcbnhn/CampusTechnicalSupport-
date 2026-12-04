@@ -1,0 +1,75 @@
+
+{% set roller = request.session["kullanici"]["roller"] %}
+{% set yonetici = "Yönetici" in roller %}
+{% set teknisyen = "Teknik Destek" in roller %}
+
+<aside class="sidebar">
+
+    <div class="logo">
+        <h2>KAMPÜS</h2>
+        <span>Teknik Destek Sistemi</span>
+    </div>
+
+    <div class="menu-title">
+        {% if yonetici %}
+            YÖNETİM PANELİ
+        {% elif teknisyen %}
+            TEKNİK DESTEK PANELİ
+        {% else %}
+            PERSONEL PANELİ
+        {% endif %}
+    </div>
+
+    <nav>
+
+        <a href="/"
+           class="{{ 'active' if request.url.path == '/' else '' }}">
+            Genel Bakış
+        </a>
+
+        <a href="/arizalar"
+           class="{{ 'active' if request.url.path == '/arizalar' else '' }}">
+            Arıza Yönetimi
+        </a>
+
+        {% if yonetici or teknisyen %}
+
+            <a href="/envanter"
+               class="{{ 'active' if request.url.path == '/envanter' else '' }}">
+                Cihaz Envanteri
+            </a>
+
+            <a href="/ag"
+               class="{{ 'active' if request.url.path == '/ag' else '' }}">
+                Ağ Yönetimi
+            </a>
+
+            <a href="/bakim"
+               class="{{ 'active' if request.url.path == '/bakim' else '' }}">
+                Bakım Kayıtları
+            </a>
+
+        {% endif %}
+
+        {% if yonetici %}
+
+            <a href="/kullanicilar"
+               class="{{ 'active' if request.url.path == '/kullanicilar' else '' }}">
+                Kullanıcılar
+            </a>
+
+            <a href="/raporlar"
+               class="{{ 'active' if request.url.path == '/raporlar' else '' }}">
+                Raporlar
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+    <div class="sidebar-footer">
+        Marmara Üniversitesi<br>
+        Teknik Destek Sistemi
+    </div>
+
+</aside>

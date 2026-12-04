@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arıza Yönetimi | Kampüs Teknik Destek</title>
+<link rel="stylesheet" href="/static/css/style.css?v=4">
+</head>
+<body>
+
+   {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+       
+<header class="topbar">
+
+    <div>
+        <h1>Arıza Yönetimi</h1>
+        <p>Arıza taleplerini takip edin ve yönetin.</p>
+    </div>
+
+    <button type="button" class="btn-primary" id="yeniArizaBtn">
+        + Yeni Arıza
+    </button>
+
+</header>
+
+        <section class="stats-grid">
+
+            <div class="stat-card blue">
+                <span>Toplam Arıza</span>
+                <h2 id="toplam_ariza">--</h2>
+            </div>
+
+            <div class="stat-card orange">
+                <span>Devam Eden</span>
+                <h2 id="devam_eden_ariza">--</h2>
+            </div>
+
+            <div class="stat-card green">
+                <span>Tamamlanan</span>
+                <h2 id="tamamlanan_ariza">--</h2>
+            </div>
+
+        </section>
+
+        <section class="table-panel">
+
+            <div class="table-header">
+                <h3>Arıza Talepleri</h3>
+                <span id="kayitSayisi">Yükleniyor...</span>
+            </div>
+
+            <div class="filter-bar">
+
+                <input
+                    type="text"
+                    id="arama"
+                    placeholder="Arıza, cihaz veya kullanıcı ara..."
+                    aria-label="Arıza ara">
+
+                <select id="durumFiltre" aria-label="Durum filtresi">
+                    <option value="">Tüm Durumlar</option>
+                    <option value="Açık">Açık</option>
+                    <option value="Atandı">Atandı</option>
+                    <option value="İşlemde">İşlemde</option>
+                    <option value="Beklemede">Beklemede</option>
+                    <option value="Çözüldü">Çözüldü</option>
+                    <option value="Kapatıldı">Kapatıldı</option>
+                </select>
+
+                <select id="oncelikFiltre" aria-label="Öncelik filtresi">
+                    <option value="">Tüm Öncelikler</option>
+                    <option value="Düşük">Düşük</option>
+                    <option value="Orta">Orta</option>
+                    <option value="Yüksek">Yüksek</option>
+                    <option value="Kritik">Kritik</option>
+                </select>
+
+                <button class="btn-secondary" id="filtreTemizle">
+                    Temizle
+                </button>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Arıza Başlığı</th>
+                            <th>Bildiren</th>
+                            <th>Cihaz</th>
+                            <th>Kategori</th>
+                            <th>Öncelik</th>
+                            <th>Durum</th>
+                            <th>Teknisyen</th>
+                            <th>Tarih</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="arizaTablosu">
+                        <tr>
+                            <td colspan="10">
+                                Kayıtlar yükleniyor...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Kampüs Teknik Destek ve Arıza Yönetim Sistemi © 2026
+        </footer>
+
+    </main>
+
+<div class="modal-overlay" id="arizaModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modalBaslik">
+
+        <div class="modal-header">
+            <h2 id="modalBaslik">Arıza Detayı</h2>
+
+            <button class="modal-close"
+                    id="modalKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <h3 id="detayBaslik">--</h3>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span>Bildiren Kullanıcı</span>
+                    <strong id="detayBildiren">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Cihaz</span>
+                    <strong id="detayCihaz">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Konum</span>
+                    <strong id="detayKonum">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Kategori</span>
+                    <strong id="detayKategori">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Öncelik</span>
+                    <strong id="detayOncelik">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Durum</span>
+                    <strong id="detayDurum">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Sorumlu Teknisyen</span>
+                    <strong id="detayTeknisyen">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Oluşturulma Tarihi</span>
+                    <strong id="detayTarih">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Kapanış Tarihi</span>
+                    <strong id="detayKapanis">--</strong>
+                </div>
+
+            </div>
+
+            <div class="description-panel">
+                <h4>Arıza Açıklaması</h4>
+                <p id="detayAciklama">--</p>
+            </div>
+
+
+{% if "Yönetici" in request.session["kullanici"]["roller"] %}
+
+<div class="assignment-panel" id="atamaPaneli" hidden>
+
+    <h3>Teknisyen Atama</h3>
+
+    <p>Arızanın çözümünden sorumlu teknisyeni seçiniz.</p>
+
+    <form id="atamaForm">
+
+        <input type="hidden" id="atamaTalepId">
+
+        <input type="hidden" id="atamaCsrf"
+               value="{{ request.session['csrf'] }}">
+
+        <div class="assignment-row">
+
+            <select id="teknisyenSec" required>
+                <option value="">Teknisyen seçiniz</option>
+            </select>
+
+            <button type="submit"
+                    class="btn-primary"
+                    id="atamaButon" disabled>
+                Teknisyen Ata
+            </button>
+
+        </div>
+
+        <div id="atamaMesaj" role="alert" hidden></div>
+
+    </form>
+
+</div>
+
+{% endif %}
+        
+
+{% if "Yönetici" in request.session["kullanici"]["roller"]
+   or "Teknik Destek" in request.session["kullanici"]["roller"] %}
+
+<div class="status-update-panel"
+     id="durumPaneli"
+     data-yonetici="{{ '1' if 'Yönetici' in request.session['kullanici']['roller'] else '0' }}"
+     data-kullanici="{{ request.session['kullanici']['ad_soyad'] }}"
+     hidden>
+
+    <h3>Arıza Durumunu Güncelle</h3>
+
+    <p>Arızanın yeni durumunu seçin ve yapılan işlemi açıklayın.</p>
+
+    <form id="durumForm">
+
+        <input type="hidden" id="durumTalepId">
+
+        <input type="hidden" id="durumCsrf"
+               value="{{ request.session['csrf'] }}">
+
+        <div class="form-group">
+
+            <label for="yeniDurumSec">Yeni Durum *</label>
+
+            <select id="yeniDurumSec" required>
+                <option value="">Durum seçiniz</option>
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="durumAciklama">İşlem Açıklaması *</label>
+
+            <textarea id="durumAciklama"
+                      rows="4"
+                      placeholder="Arıza ile ilgili yapılan işlemi açıklayın..."
+                      required></textarea>
+
+        </div>
+
+        <button type="submit"
+                class="btn-primary"
+                id="durumGuncelleBtn" disabled>
+            Durumu Güncelle
+        </button>
+
+        <div id="durumMesaj" role="alert" hidden></div>
+
+    </form>
+
+</div>
+
+{% endif %}
+
+
+            <div class="history-panel">
+                <h3>İşlem Geçmişi</h3>
+
+                <div id="hareketListesi">
+                    Kayıtlar yükleniyor...
+                </div>
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-secondary"
+                    id="modalAltKapat">
+                Kapat
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+     
+<div class="modal-overlay" id="yeniArizaModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="yeniArizaBaslik">
+
+        <div class="modal-header">
+            <h2 id="yeniArizaBaslik">Yeni Arıza Bildirimi</h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="yeniArizaKapat">
+                &times;
+            </button>
+        </div>
+
+        <form id="yeniArizaForm">
+
+            <div class="modal-body">
+
+                <input type="hidden" id="arizaCsrf"
+                       value="{{ request.session['csrf'] }}">
+
+                <div class="form-group">
+                    <label for="arizaBaslik">Arıza Başlığı *</label>
+
+                    <input type="text"
+                           id="arizaBaslik"
+                           name="baslik"
+                           placeholder="Arızayı kısaca tanımlayın"
+                           required>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="arizaKonum">Konum *</label>
+
+                        <select id="arizaKonum"
+                                name="konum_id" required>
+                            <option value="">Konum seçiniz</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="arizaCihaz">Cihaz</label>
+
+                        <select id="arizaCihaz" name="varlik_id">
+                            <option value="">Cihaz seçiniz (isteğe bağlı)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="arizaKategori">Kategori *</label>
+
+                        <select id="arizaKategori"
+                                name="kategori_id" required>
+                            <option value="">Kategori seçiniz</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="arizaOncelik">Öncelik *</label>
+
+                        <select id="arizaOncelik"
+                                name="oncelik" required>
+                            <option value="Düşük">Düşük</option>
+                            <option value="Orta" selected>Orta</option>
+                            <option value="Yüksek">Yüksek</option>
+                            <option value="Kritik">Kritik</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="arizaAciklama">Arıza Açıklaması *</label>
+
+                    <textarea id="arizaAciklama"
+                              name="aciklama"
+                              rows="5"
+                              placeholder="Yaşadığınız sorunu detaylı olarak açıklayın..."
+                              required></textarea>
+                </div>
+
+                <div id="arizaFormMesaj" role="alert" hidden></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="yeniArizaVazgec">
+                    Vazgeç
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="arizaKaydet" disabled>
+                    Arıza Oluştur
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script src="/static/js/arizalar.js?v=4"></script>
+</body>
+</html>

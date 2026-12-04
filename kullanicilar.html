@@ -1,0 +1,717 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kullanıcı Yönetimi | Kampüs Teknik Destek</title>
+<link rel="stylesheet" href="/static/css/style.css?v=18">
+</head>
+<body>
+
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Kullanıcı Yönetimi</h1>
+                <p>Sistem kullanıcılarını ve erişim yetkilerini yönetin.</p>
+            </div>
+
+           <button type="button" class="btn-primary" id="yeniKullaniciBtn">
+                   + Yeni Kullanıcı
+            </button>
+
+        </header>
+
+        <section class="stats-grid">
+
+            <div class="stat-card blue">
+                <span>Toplam Kullanıcı</span>
+                <h2 id="toplam_kullanici">--</h2>
+            </div>
+
+            <div class="stat-card green">
+                <span>Aktif Kullanıcı</span>
+                <h2 id="aktif_kullanici">--</h2>
+            </div>
+
+            <div class="stat-card orange">
+                <span>Pasif Kullanıcı</span>
+                <h2 id="pasif_kullanici">--</h2>
+            </div>
+
+            <div class="stat-card blue">
+                <span>Teknik Destek Personeli</span>
+                <h2 id="teknisyen_sayisi">--</h2>
+            </div>
+
+            <div class="stat-card green">
+                <span>Aktif Yönetici</span>
+                <h2 id="yonetici_sayisi">--</h2>
+            </div>
+
+        </section>
+
+        <section class="table-panel">
+
+            <div class="table-header">
+
+                <h3>Kullanıcı Listesi</h3>
+
+                <span id="kullaniciKayitSayisi">
+                    Yükleniyor...
+                </span>
+
+            </div>
+
+            <div class="filter-bar">
+
+                <input type="text"
+                       id="kullaniciArama"
+                       placeholder="Ad, soyad veya e-posta ara..."
+                       aria-label="Kullanıcı ara">
+
+                <select id="rolFiltre"
+                        aria-label="Kullanıcı rolü">
+
+                    <option value="">Tüm Roller</option>
+
+                </select>
+
+                <select id="birimFiltre"
+                        aria-label="Kullanıcı birimi">
+
+                    <option value="">Tüm Birimler</option>
+
+                </select>
+
+                <select id="kullaniciDurumFiltre"
+                        aria-label="Hesap durumu">
+
+                    <option value="">Tüm Durumlar</option>
+                    <option value="1">Aktif</option>
+                    <option value="0">Pasif</option>
+
+                </select>
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="kullaniciFiltreTemizle">
+                    Temizle
+                </button>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Kullanıcı ID</th>
+                            <th>Ad Soyad</th>
+                            <th>E-posta</th>
+                            <th>Birim</th>
+                            <th>Roller</th>
+                            <th>Durum</th>
+                            <th>Son Giriş</th>
+                            <th>İşlemler</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="kullaniciTablosu">
+
+                        <tr>
+
+                            <td colspan="8" class="empty-state">
+                                Kullanıcılar yükleniyor...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Kampüs Teknik Destek ve Arıza Yönetim Sistemi © 2026
+        </footer>
+
+    </main>
+
+
+<div class="modal-overlay" id="kullaniciModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="kullaniciModalBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="kullaniciModalBaslik">
+                Kullanıcı Detayı
+            </h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="kullaniciModalKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <div class="kullanici-detay-profil">
+
+                <div class="kullanici-detay-avatar"
+                     id="detayKullaniciAvatar">
+                    --
+                </div>
+
+                <div>
+                    <h2 id="detayKullaniciAd">--</h2>
+                    <p id="detayKullaniciEposta">--</p>
+                </div>
+
+            </div>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span>Kullanıcı ID</span>
+                    <strong id="detayKullaniciId">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Ad Soyad</span>
+                    <strong id="detayAdSoyad">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>E-posta</span>
+                    <strong id="detayEposta">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Bağlı Birim</span>
+                    <strong id="detayBirim">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Hesap Durumu</span>
+                    <strong id="detayKullaniciDurum">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Kayıt Tarihi</span>
+                    <strong id="detayKayitTarihi">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Son Giriş Tarihi</span>
+                    <strong id="detaySonGiris">--</strong>
+                </div>
+
+            </div>
+
+            <div class="description-panel">
+
+                <h4>Kullanıcı Rolleri</h4>
+
+                <div class="kullanici-roller"
+                     id="detayKullaniciRoller">
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer" style="gap: 12px;">
+
+           <button type="button" class="btn-primary" id="kullaniciDuzenleBtn">
+    Kullanıcıyı Düzenle
+</button>
+<button type="button" class="btn-secondary" id="sifreSifirlaBtn">
+    Şifre Sıfırla
+</button>
+
+            <button type="button"
+                    class="btn-secondary"
+                    id="kullaniciModalAltKapat">
+                Kapat
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="modal-overlay" id="yeniKullaniciModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="yeniKullaniciBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="yeniKullaniciBaslik">
+                Yeni Kullanıcı Oluştur
+            </h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="yeniKullaniciKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="yeniKullaniciForm">
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ request.session['csrf'] }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="kullaniciAdSoyad">
+                            Ad Soyad *
+                        </label>
+
+                        <input type="text"
+                               id="kullaniciAdSoyad"
+                               name="ad_soyad"
+                               placeholder="Emre Yıldız"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="kullaniciEposta">
+                            E-posta *
+                        </label>
+
+                        <input type="email"
+                               id="kullaniciEposta"
+                               name="eposta"
+                               placeholder="emre.yildiz@example.edu.tr"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="kullaniciBirim">
+                            Bağlı Birim *
+                        </label>
+
+                        <select id="kullaniciBirim"
+                                name="birim_id"
+                                required>
+
+                            <option value="">
+                                Birim seçiniz
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="yeniKullaniciDurum">
+                            Hesap Durumu
+                        </label>
+
+                        <input type="text"
+                               id="yeniKullaniciDurum"
+                               value="Aktif"
+                               readonly>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="kullaniciSifre">
+                            Şifre *
+                        </label>
+
+                        <input type="password"
+                               id="kullaniciSifre"
+                               name="sifre"
+                               minlength="12"
+                               maxlength="128"
+                               autocomplete="new-password"
+                               placeholder="En az 12 karakter"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="kullaniciSifreTekrar">
+                            Şifre Tekrarı *
+                        </label>
+
+                        <input type="password"
+                               id="kullaniciSifreTekrar"
+                               minlength="12"
+                               maxlength="128"
+                               autocomplete="new-password"
+                               placeholder="Şifreyi tekrar giriniz"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <div class="rol-secim-paneli">
+
+                    <h3>Kullanıcı Rolleri *</h3>
+
+                    <p>Bir veya birden fazla rol seçebilirsiniz.</p>
+
+                    <div id="kullaniciRolSecenekleri">
+                        Roller yükleniyor...
+                    </div>
+
+                </div>
+
+                <div class="description-panel">
+
+                    <h4>Güvenlik Bilgilendirmesi</h4>
+
+                    <p>Şifre en az 12 karakter olmalıdır. Kullanıcı şifreleri Argon2 ile hashlenerek güvenli biçimde saklanır.</p>
+
+                </div>
+
+                <div id="kullaniciFormMesaj"
+                     role="alert"
+                     hidden></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="yeniKullaniciVazgec">
+                    Vazgeç
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="kullaniciKaydet"
+                        disabled>
+                    Kullanıcıyı Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<div class="modal-overlay" id="kullaniciDuzenleModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="kullaniciDuzenleBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="kullaniciDuzenleBaslik">
+                Kullanıcıyı Düzenle
+            </h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="kullaniciDuzenleKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="kullaniciDuzenleForm">
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       id="duzenleKullaniciId">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ request.session['csrf'] }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="duzenleAdSoyad">
+                            Ad Soyad *
+                        </label>
+
+                        <input type="text"
+                               id="duzenleAdSoyad"
+                               name="ad_soyad"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="duzenleEposta">
+                            E-posta *
+                        </label>
+
+                        <input type="email"
+                               id="duzenleEposta"
+                               name="eposta"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="duzenleBirim">
+                            Bağlı Birim *
+                        </label>
+
+                        <select id="duzenleBirim"
+                                name="birim_id"
+                                required>
+
+                            <option value="">
+                                Birim seçiniz
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="duzenleKullaniciDurum">
+                            Hesap Durumu *
+                        </label>
+
+                        <select id="duzenleKullaniciDurum"
+                                name="aktif"
+                                required>
+
+                            <option value="1">Aktif</option>
+
+                            <option value="0">Pasif</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="rol-secim-paneli">
+
+                    <h3>Kullanıcı Rolleri *</h3>
+
+                    <p>Bir veya birden fazla rol seçebilirsiniz.</p>
+
+                    <div id="duzenleRolSecenekleri">
+                        Roller yükleniyor...
+                    </div>
+
+                </div>
+
+                <div class="description-panel">
+
+                    <h4>Güvenlik Bilgilendirmesi</h4>
+
+                    <p>Pasif kullanıcılar sisteme giriş yapamaz. Geçmiş arıza ve bakım kayıtları korunur. Yönetici kendi hesabını pasifleştiremez veya yönetici rolünü kaldıramaz.</p>
+
+                </div>
+
+                <div id="kullaniciDuzenleMesaj"
+                     role="alert"
+                     hidden></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="kullaniciDuzenleVazgec">
+                    Vazgeç
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="kullaniciDuzenleKaydet"
+                        disabled>
+                    Değişiklikleri Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="modal-overlay" id="sifreSifirlaModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="sifreSifirlaBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="sifreSifirlaBaslik">
+                Şifre Sıfırla
+            </h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="sifreSifirlaKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="sifreSifirlaForm">
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       id="sifreKullaniciId">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ request.session['csrf'] }}">
+
+                <div class="kullanici-detay-profil">
+
+                    <div class="kullanici-detay-avatar"
+                         id="sifreKullaniciAvatar">
+                        --
+                    </div>
+
+                    <div>
+
+                        <h2 id="sifreKullaniciAd">--</h2>
+
+                        <p id="sifreKullaniciEposta">--</p>
+
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="yeniSifre">
+                        Yeni Şifre *
+                    </label>
+
+                    <input type="password"
+                           id="yeniSifre"
+                           name="yeni_sifre"
+                           minlength="12"
+                           maxlength="128"
+                           autocomplete="new-password"
+                           placeholder="En az 12 karakter"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="yeniSifreTekrar">
+                        Yeni Şifre Tekrarı *
+                    </label>
+
+                    <input type="password"
+                           id="yeniSifreTekrar"
+                           minlength="12"
+                           maxlength="128"
+                           autocomplete="new-password"
+                           placeholder="Yeni şifreyi tekrar giriniz"
+                           required>
+
+                </div>
+
+                <label class="sifre-goster-alani">
+
+                    <input type="checkbox"
+                           id="yeniSifreGoster">
+
+                    Şifreleri göster
+
+                </label>
+
+                <div class="description-panel">
+
+                    <h4>Güvenlik Bilgilendirmesi</h4>
+
+                    <p>Yeni şifre en az 12 karakter olmalıdır. İşlem tamamlandığında eski şifre ile yeni giriş yapılamayacaktır. Kullanıcının rolleri ve hesap durumu değişmeyecektir.</p>
+
+                </div>
+
+                <div id="sifreFormMesaj"
+                     role="alert"
+                     hidden></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="sifreSifirlaVazgec">
+                    Vazgeç
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="sifreKaydet" disabled>
+                    Şifreyi Güncelle
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="/static/js/kullanicilar.js?v=5"></script>
+</body>
+</html>

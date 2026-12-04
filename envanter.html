@@ -1,0 +1,653 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cihaz Envanteri | Kampüs Teknik Destek</title>
+<link rel="stylesheet" href="/static/css/style.css?v=6">
+</head>
+<body>
+
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Cihaz Envanteri</h1>
+                <p>Kampüsteki teknik cihazları takip edin ve yönetin.</p>
+            </div>
+
+            {% if "Yönetici" in request.session["kullanici"]["roller"] %}
+
+           <button type="button"
+        class="btn-primary"
+        id="yeniCihazBtn">
+    + Yeni Cihaz
+</button>
+
+            {% endif %}
+
+        </header>
+
+        <section class="stats-grid">
+
+            <div class="stat-card blue">
+                <span>Toplam Cihaz</span>
+                <h2 id="toplam_cihaz">--</h2>
+            </div>
+
+            <div class="stat-card green">
+                <span>Aktif Cihaz</span>
+                <h2 id="aktif_cihaz">--</h2>
+            </div>
+
+            <div class="stat-card orange">
+                <span>Bakımdaki Cihaz</span>
+                <h2 id="bakimdaki_cihaz">--</h2>
+            </div>
+
+        </section>
+
+        <section class="table-panel">
+
+            <div class="table-header">
+                <h3>Cihaz Listesi</h3>
+                <span id="cihazKayitSayisi">Yükleniyor...</span>
+            </div>
+
+            <div class="filter-bar">
+
+                <input type="text"
+                       id="cihazArama"
+                       placeholder="Cihaz, marka, model veya seri no ara..."
+                       aria-label="Cihaz ara">
+
+                <select id="turFiltre" aria-label="Cihaz türü">
+                    <option value="">Tüm Cihaz Türleri</option>
+                </select>
+
+                <select id="konumFiltre" aria-label="Konum">
+                    <option value="">Tüm Konumlar</option>
+                </select>
+
+                <select id="cihazDurumFiltre" aria-label="Cihaz durumu">
+                    <option value="">Tüm Durumlar</option>
+                </select>
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="cihazFiltreTemizle">
+                    Temizle
+                </button>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Envanter Kodu</th>
+                            <th>Cihaz Türü</th>
+                            <th>Marka</th>
+                            <th>Model</th>
+                            <th>Seri No</th>
+                            <th>Bina</th>
+                            <th>Oda</th>
+                            <th>Durum</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="cihazTablosu">
+
+                        <tr>
+                            <td colspan="9" class="empty-state">
+                                Cihaz kayıtları yükleniyor...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Kampüs Teknik Destek ve Arıza Yönetim Sistemi © 2026
+        </footer>
+
+    </main>
+
+
+<div class="modal-overlay" id="cihazModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="cihazModalBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="cihazModalBaslik">Cihaz Detayı</h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="cihazModalKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <h3 id="cihazDetayBaslik">--</h3>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span>Envanter Kodu</span>
+                    <strong id="detayEnvanterKodu">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Cihaz Türü</span>
+                    <strong id="detayCihazTuru">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Marka</span>
+                    <strong id="detayMarka">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Model</span>
+                    <strong id="detayModel">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Seri Numarası</span>
+                    <strong id="detaySeriNo">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Cihaz Durumu</span>
+                    <strong id="detayCihazDurum">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Kampüs</span>
+                    <strong id="detayKampus">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Bina</span>
+                    <strong id="detayBina">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Kat / Oda</span>
+                    <strong id="detayOda">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Satın Alma Tarihi</span>
+                    <strong id="detaySatinAlma">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Satın Alma Bedeli</span>
+                    <strong id="detayBedel">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Garanti Süresi</span>
+                    <strong id="detayGaranti">--</strong>
+                </div>
+
+            </div>
+
+            <div class="description-panel">
+                <h4>Ek Açıklama</h4>
+                <p id="detayEkAciklama">--</p>
+            </div>
+
+            <div class="history-panel">
+
+                <h3>Ağ Arayüzleri</h3>
+
+                <div id="cihazAgListesi">
+                    Kayıtlar yükleniyor...
+                </div>
+
+            </div>
+
+            <div class="history-panel">
+
+                <h3>Arıza Geçmişi</h3>
+
+                <div id="cihazArizaListesi">
+                    Kayıtlar yükleniyor...
+                </div>
+
+            </div>
+
+            <div class="history-panel">
+
+                <h3>Bakım Geçmişi</h3>
+
+                <div id="cihazBakimListesi">
+                    Kayıtlar yükleniyor...
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer" style="gap: 12px;">
+
+            {% if "Yönetici" in request.session["kullanici"]["roller"] %}
+
+           <button type="button" class="btn-primary" id="cihazDuzenleBtn">
+    Cihazı Düzenle
+</button>
+
+            {% endif %}
+
+            <button type="button"
+                    class="btn-secondary"
+                    id="cihazModalAltKapat">
+                Kapat
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+ 
+{% if "Yönetici" in request.session["kullanici"]["roller"] %}
+
+<div class="modal-overlay" id="yeniCihazModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="yeniCihazBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="yeniCihazBaslik">Yeni Cihaz Ekle</h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="yeniCihazKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="yeniCihazForm">
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ request.session['csrf'] }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="envanterKodu">Envanter Kodu *</label>
+
+                        <input type="text"
+                               id="envanterKodu"
+                               name="envanter_kodu"
+                               placeholder="ENV-013"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cihazTuru">Cihaz Türü *</label>
+
+                        <select id="cihazTuru"
+                                name="varlik_turu_id" required>
+                            <option value="">Cihaz türü seçiniz</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cihazMarka">Marka *</label>
+
+                        <input type="text"
+                               id="cihazMarka"
+                               name="marka"
+                               placeholder="Lenovo"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cihazModel">Model *</label>
+
+                        <input type="text"
+                               id="cihazModel"
+                               name="model"
+                               placeholder="ThinkCentre M90q"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cihazSeriNo">Seri Numarası *</label>
+
+                        <input type="text"
+                               id="cihazSeriNo"
+                               name="seri_no"
+                               placeholder="SN-013"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cihazKonum">Konum *</label>
+
+                        <select id="cihazKonum"
+                                name="konum_id" required>
+                            <option value="">Konum seçiniz</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cihazSatinAlma">
+                            Satın Alma Tarihi
+                        </label>
+
+                        <input type="date"
+                               id="cihazSatinAlma"
+                               name="satin_alma_tarihi">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cihazBedel">
+                            Satın Alma Bedeli (TL)
+                        </label>
+
+                        <input type="number"
+                               id="cihazBedel"
+                               name="satin_alma_bedeli"
+                               min="0"
+                               max="9999999999.99"
+                               step="0.01"
+                               placeholder="25000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cihazGaranti">
+                            Garanti Süresi (Ay)
+                        </label>
+
+                        <input type="number"
+                               id="cihazGaranti"
+                               name="garanti_ay"
+                               min="0"
+                               max="32767"
+                               placeholder="36">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Başlangıç Durumu</label>
+
+                        <input type="text"
+                               value="Aktif"
+                               readonly>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="cihazAciklama">Ek Açıklama</label>
+
+                    <textarea id="cihazAciklama"
+                              name="ek_aciklama"
+                              maxlength="500"
+                              rows="4"
+                              placeholder="Cihaz hakkında ek bilgiler..."></textarea>
+
+                </div>
+
+                <div id="cihazFormMesaj"
+                     role="alert" hidden></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="yeniCihazVazgec">
+                    Vazgeç
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="cihazKaydet" disabled>
+                    Cihazı Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+{% if "Yönetici" in request.session["kullanici"]["roller"] %}
+
+<div class="modal-overlay" id="cihazDuzenleModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="duzenleModalBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="duzenleModalBaslik">Cihazı Düzenle</h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="duzenleModalKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="cihazDuzenleForm">
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       id="duzenleCihazId">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ request.session['csrf'] }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="duzenleEnvanterKodu">
+                            Envanter Kodu *
+                        </label>
+
+                        <input type="text"
+                               id="duzenleEnvanterKodu"
+                               name="envanter_kodu"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duzenleCihazTuru">
+                            Cihaz Türü *
+                        </label>
+
+                        <select id="duzenleCihazTuru"
+                                name="varlik_turu_id"
+                                required>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duzenleMarka">Marka *</label>
+
+                        <input type="text"
+                               id="duzenleMarka"
+                               name="marka"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duzenleModel">Model *</label>
+
+                        <input type="text"
+                               id="duzenleModel"
+                               name="model"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duzenleSeriNo">
+                            Seri Numarası *
+                        </label>
+
+                        <input type="text"
+                               id="duzenleSeriNo"
+                               name="seri_no"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duzenleKonum">Konum *</label>
+
+                        <select id="duzenleKonum"
+                                name="konum_id"
+                                required>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duzenleSatinAlma">
+                            Satın Alma Tarihi
+                        </label>
+
+                        <input type="date"
+                               id="duzenleSatinAlma"
+                               name="satin_alma_tarihi">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duzenleBedel">
+                            Satın Alma Bedeli (TL)
+                        </label>
+
+                        <input type="number"
+                               id="duzenleBedel"
+                               name="satin_alma_bedeli"
+                               min="0"
+                               max="9999999999.99"
+                               step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duzenleGaranti">
+                            Garanti Süresi (Ay)
+                        </label>
+
+                        <input type="number"
+                               id="duzenleGaranti"
+                               name="garanti_ay"
+                               min="0"
+                               max="32767">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duzenleDurum">
+                            Cihaz Durumu *
+                        </label>
+
+                        <select id="duzenleDurum"
+                                name="durum"
+                                required>
+
+                            <option value="Aktif">Aktif</option>
+
+                            <option value="Bakımda">Bakımda</option>
+
+                            <option value="Hurda">Hurda</option>
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="duzenleAciklama">
+                        Ek Açıklama
+                    </label>
+
+                    <textarea id="duzenleAciklama"
+                              name="ek_aciklama"
+                              maxlength="500"
+                              rows="4"></textarea>
+
+                </div>
+
+                <div id="duzenleFormMesaj"
+                     role="alert"
+                     hidden></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="duzenleVazgec">
+                    Vazgeç
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="duzenleKaydet"
+                        disabled>
+                    Değişiklikleri Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+
+<script src="/static/js/envanter.js?v=4"></script>
+</body>
+</html>

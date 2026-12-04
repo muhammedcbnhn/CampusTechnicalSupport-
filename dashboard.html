@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kampüs Teknik Destek Sistemi</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    {% set kullanici = request.session["kullanici"] %}
+    {% set roller = kullanici["roller"] %}
+    {% set yonetici = "Yönetici" in roller %}
+    {% set teknisyen = "Teknik Destek" in roller %}
+
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Genel Bakış</h1>
+                <p>Kampüs teknik destek yönetim paneli</p>
+            </div>
+
+            <div class="user-profile">
+
+                <div class="user-avatar">
+                    {{ kullanici["ad_soyad"][0] }}
+                </div>
+
+                <div class="user-info">
+                    <strong>{{ kullanici["ad_soyad"] }}</strong>
+                    <span>{{ roller | join(" / ") }}</span>
+                </div>
+
+                <form action="/logout" method="POST">
+                    <input type="hidden" name="csrf"
+                           value="{{ request.session['csrf'] }}">
+
+                    <button type="submit" class="logout-button">
+                        Çıkış Yap
+                    </button>
+                </form>
+
+            </div>
+        </header>
+
+        <section class="welcome">
+
+            <h2>Hoş Geldiniz, {{ kullanici["ad_soyad"] }}</h2>
+
+            {% if yonetici %}
+                <p>Kampüsün bütün teknik destek süreçlerini yönetin.</p>
+            {% elif teknisyen %}
+                <p>Arıza görevlerinizi ve teknik destek süreçlerini takip edin.</p>
+            {% else %}
+                <p>Arıza bildirimlerinizi oluşturun ve durumlarını takip edin.</p>
+            {% endif %}
+
+        </section>
+
+        <section class="stats-grid">
+
+            {% if yonetici or teknisyen %}
+
+            <div class="stat-card blue">
+                <span>Toplam Cihaz</span>
+                <h2 id="toplam_cihaz">--</h2>
+            </div>
+
+            <div class="stat-card green">
+                <span>Aktif Cihaz</span>
+                <h2 id="aktif_cihaz">--</h2>
+            </div>
+
+            <div class="stat-card orange">
+                <span>Bakımdaki Cihaz</span>
+                <h2 id="bakimdaki_cihaz">--</h2>
+            </div>
+
+            {% endif %}
+
+            <div class="stat-card purple">
+                <span>Toplam Arıza</span>
+                <h2 id="toplam_ariza">--</h2>
+            </div>
+
+            <div class="stat-card red">
+                <span>Açık Arıza</span>
+                <h2 id="acik_ariza">--</h2>
+            </div>
+
+            <div class="stat-card orange">
+                <span>Devam Eden Arıza</span>
+                <h2 id="devam_eden_ariza">--</h2>
+            </div>
+
+            <div class="stat-card green">
+                <span>Tamamlanan Arıza</span>
+                <h2 id="tamamlanan_ariza">--</h2>
+            </div>
+
+            {% if yonetici %}
+
+            <div class="stat-card blue">
+                <span>Aktif Kullanıcı</span>
+                <h2 id="aktif_kullanici">--</h2>
+            </div>
+
+            {% endif %}
+
+            {% if yonetici or teknisyen %}
+
+            <div class="stat-card purple">
+                <span>Bakım Kayıtları</span>
+                <h2 id="toplam_bakim">--</h2>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <section class="charts-grid"
+                 {% if not yonetici and not teknisyen %}
+                 style="grid-template-columns: 1fr;"
+                 {% endif %}>
+
+            <div class="chart-card">
+                <h3>Arıza Durum Dağılımı</h3>
+                <div class="chart-container">
+                    <canvas id="arizaGrafigi"></canvas>
+                </div>
+            </div>
+
+            {% if yonetici or teknisyen %}
+
+            <div class="chart-card">
+                <h3>Cihaz Durum Dağılımı</h3>
+                <div class="chart-container">
+                    <canvas id="cihazGrafigi"></canvas>
+                </div>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <footer>
+            Kampüs Teknik Destek ve Arıza Yönetim Sistemi © 2026
+        </footer>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+
+</body>
+</html>

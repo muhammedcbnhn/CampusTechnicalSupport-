@@ -1,0 +1,27 @@
+KAMPÜS TEKNİK DESTEK SİSTEMİ
+TEST KULLANICI HESAPLARI
+
+**1. Yönetici Hesabı**
+
+Ad Soyad: Derya Aksoy
+E-posta: derya.aksoy@example.edu.tr
+Şifre: derya.aksoy123
+Yetki: Yönetici ve Teknik Destek
+
+**2. Teknik Destek Hesabı**
+
+Ad Soyad: Ahmet Çelik
+E-posta: ahmet.celik@example.edu.tr
+Şifre: ahmet.celik123
+Yetki: Teknik Destek
+
+**3. Personel Hesabı**
+
+Ad Soyad: Emre Yıldız
+E-posta: emre.yildiz@example.edu.tr
+Şifre: emre.yildiz123
+Yetki: Personel
+
+**Uygulama adresi:** http://127.0.0.1:8000
+
+Bu hesaplar akademik değerlendirme ve uygulamanın farklı yetki seviyelerinde test edilmesi amacıyla hazırlanmıştır.

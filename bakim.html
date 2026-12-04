@@ -1,0 +1,565 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bakım Kayıtları | Kampüs Teknik Destek</title>
+
+    <input type="hidden"
+       id="bakimYetki"
+       data-kullanici-id="{{ request.session['kullanici']['kullanici_id'] }}"
+       data-yonetici="{{ '1' if 'Yönetici' in request.session['kullanici']['roller'] else '0' }}">
+  <link rel="stylesheet" href="/static/css/style.css?v=12">
+</head>
+<body>
+
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Bakım Kayıtları</h1>
+                <p>Kampüsteki cihazların bakım ve onarım işlemlerini yönetin.</p>
+            </div>
+<button type="button" class="btn-primary" id="yeniBakimBtn">
+    + Yeni Bakım
+</button>
+
+        </header>
+
+        <section class="stats-grid">
+
+            <div class="stat-card blue">
+                <span>Toplam Bakım</span>
+                <h2 id="toplam_bakim">--</h2>
+            </div>
+
+            <div class="stat-card orange">
+                <span>Bakımdaki Cihazlar</span>
+                <h2 id="bakimdaki_cihaz">--</h2>
+            </div>
+
+            <div class="stat-card green">
+                <span>Bu Ay Yapılan Bakımlar</span>
+                <h2 id="bu_ay_bakim">--</h2>
+            </div>
+
+        </section>
+
+        <section class="table-panel">
+
+            <div class="table-header">
+
+                <h3>Bakım Kayıtları Listesi</h3>
+
+                <span id="bakimKayitSayisi">
+                    Yükleniyor...
+                </span>
+
+            </div>
+
+            <div class="filter-bar">
+
+                <input type="text"
+                       id="bakimArama"
+                       placeholder="Cihaz, teknisyen veya bakım ara..."
+                       aria-label="Bakım kaydı ara">
+
+                <select id="bakimTurFiltre"
+                        aria-label="Bakım türü">
+                    <option value="">Tüm Bakım Türleri</option>
+                </select>
+
+                <select id="bakimTeknisyenFiltre"
+                        aria-label="Teknisyen">
+                    <option value="">Tüm Teknisyenler</option>
+                </select>
+
+                <select id="bakimKonumFiltre"
+                        aria-label="Konum">
+                    <option value="">Tüm Konumlar</option>
+                </select>
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="bakimFiltreTemizle">
+                    Temizle
+                </button>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Bakım ID</th>
+                            <th>Envanter Kodu</th>
+                            <th>Marka / Model</th>
+                            <th>Bakım Türü</th>
+                            <th>Teknisyen</th>
+                            <th>Konum</th>
+                            <th>Bakım Tarihi</th>
+                            <th>İlgili Arıza</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="bakimTablosu">
+
+                        <tr>
+                            <td colspan="9" class="empty-state">
+                                Bakım kayıtları yükleniyor...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Kampüs Teknik Destek ve Arıza Yönetim Sistemi © 2026
+        </footer>
+
+    </main>
+
+
+<div class="modal-overlay" id="bakimModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="bakimModalBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="bakimModalBaslik">Bakım Detayı</h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="bakimModalKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <h3 id="bakimDetayBaslik">--</h3>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span>Bakım ID</span>
+                    <strong id="detayBakimId">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Envanter Kodu</span>
+                    <strong id="detayBakimEnvanter">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Cihaz Türü</span>
+                    <strong id="detayBakimCihazTuru">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Marka / Model</span>
+                    <strong id="detayBakimCihaz">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Bakım Türü</span>
+                    <strong id="detayBakimTuru">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Teknisyen</span>
+                    <strong id="detayBakimTeknisyen">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Bakım Tarihi</span>
+                    <strong id="detayBakimTarih">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Güncel Cihaz Konumu</span>
+                    <strong id="detayBakimKonum">--</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Güncel Cihaz Durumu</span>
+                    <strong id="detayBakimDurum">--</strong>
+                </div>
+
+            </div>
+
+            <div class="description-panel">
+                <h4>İlgili Arıza Talebi</h4>
+                <p id="detayBakimAriza">--</p>
+            </div>
+
+            <div class="description-panel">
+                <h4>Bakım Açıklaması</h4>
+                <p id="detayBakimAciklama">--</p>
+            </div>
+
+        </div>
+
+        <div class="modal-footer" style="gap: 12px;">
+
+            <button type="button"
+                    class="btn-primary"
+                    id="bakimDuzenleBtn" hidden>
+                Bakımı Düzenle
+            </button>
+
+            <button type="button"
+                    class="btn-secondary"
+                    id="bakimModalAltKapat">
+                Kapat
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="modal-overlay" id="yeniBakimModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="yeniBakimBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="yeniBakimBaslik">Yeni Bakım Kaydı</h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="yeniBakimKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="yeniBakimForm">
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ request.session['csrf'] }}">
+
+                <div class="form-group">
+
+                    <label for="bakimCihaz">Cihaz *</label>
+
+                    <select id="bakimCihaz"
+                            name="varlik_id"
+                            required>
+                        <option value="">
+                            Cihaz seçiniz
+                        </option>
+                    </select>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="bakimTeknisyen">
+                            Teknisyen *
+                        </label>
+
+                        <select id="bakimTeknisyen"
+                                name="teknisyen_kullanici_id"
+                                required>
+                            <option value="">
+                                Teknisyen seçiniz
+                            </option>
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="bakimTuru">
+                            Bakım Türü *
+                        </label>
+
+                        <select id="bakimTuru"
+                                name="bakim_turu"
+                                required>
+                            <option value="">
+                                Bakım türü seçiniz
+                            </option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="bakimAriza">
+                            İlgili Arıza Talebi
+                        </label>
+
+                        <select id="bakimAriza"
+                                name="talep_id">
+
+                            <option value="">
+                                Bağımsız Bakım
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="bakimTarih">
+                            Bakım Tarihi *
+                        </label>
+
+                        <input type="date"
+                               id="bakimTarih"
+                               name="bakim_tarihi"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="bakimAciklama">
+                        Bakım Açıklaması *
+                    </label>
+
+                    <textarea id="bakimAciklama"
+                              name="aciklama"
+                              rows="5"
+                              placeholder="Yapılan bakım ve onarım işlemlerini açıklayınız..."
+                              required></textarea>
+
+                </div>
+
+                <div class="description-panel">
+
+                    <h4>Bilgilendirme</h4>
+
+                    <p>Bakım kaydı bir arıza talebiyle ilişkilendirilebilir veya bağımsız olarak oluşturulabilir. Bakım tarihi gelecekte olamaz.</p>
+
+                </div>
+
+                <div id="bakimFormMesaj"
+                     role="alert"
+                     hidden></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="yeniBakimVazgec">
+                    Vazgeç
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="bakimKaydet"
+                        disabled>
+                    Bakımı Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<div class="modal-overlay" id="bakimDuzenleModal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="bakimDuzenleBaslik">
+
+        <div class="modal-header">
+
+            <h2 id="bakimDuzenleBaslik">
+                Bakım Kaydını Düzenle
+            </h2>
+
+            <button type="button"
+                    class="modal-close"
+                    id="bakimDuzenleKapat"
+                    aria-label="Kapat">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="bakimDuzenleForm">
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       id="duzenleBakimId">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ request.session['csrf'] }}">
+
+                <div class="form-group">
+
+                    <label for="duzenleBakimCihaz">
+                        Bağlı Cihaz
+                    </label>
+
+                    <input type="text"
+                           id="duzenleBakimCihaz"
+                           readonly>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="duzenleBakimTeknisyen">
+                        Bakımı Gerçekleştiren Teknisyen
+                    </label>
+
+                    <input type="text"
+                           id="duzenleBakimTeknisyen"
+                           readonly>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="duzenleBakimTuru">
+                            Bakım Türü *
+                        </label>
+
+                        <select id="duzenleBakimTuru"
+                                name="bakim_turu"
+                                required>
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="duzenleBakimTarih">
+                            Bakım Tarihi *
+                        </label>
+
+                        <input type="date"
+                               id="duzenleBakimTarih"
+                               name="bakim_tarihi"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="duzenleBakimAriza">
+                        İlgili Arıza Talebi
+                    </label>
+
+                    <select id="duzenleBakimAriza"
+                            name="talep_id">
+
+                        <option value="">
+                            Bağımsız Bakım
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="duzenleBakimAciklama">
+                        Bakım Açıklaması *
+                    </label>
+
+                    <textarea id="duzenleBakimAciklama"
+                              name="aciklama"
+                              rows="5"
+                              required></textarea>
+
+                </div>
+
+                <div class="description-panel">
+
+                    <h4>Bilgilendirme</h4>
+
+                    <p>Bağlı cihaz ve teknisyen bilgileri değiştirilemez. Bakım türü, tarihi, açıklaması ve ilgili arıza talebi güncellenebilir.</p>
+
+                </div>
+
+                <div id="bakimDuzenleMesaj"
+                     role="alert"
+                     hidden></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-secondary"
+                        id="bakimDuzenleVazgec">
+                    Vazgeç
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="bakimDuzenleKaydet"
+                        disabled>
+                    Değişiklikleri Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<script src="/static/js/bakim.js?v=4"></script>
+</body>
+</html>
+
+

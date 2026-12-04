@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Raporlar ve Analizler</title>
+
+    <link rel="stylesheet" href="/static/css/style.css?v=20">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+</head>
+
+<body>
+
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div>
+
+                <h1>Raporlar ve Analizler</h1>
+
+                <p>Kampüs teknik destek sistemi istatistikleri</p>
+
+            </div>
+
+            <button type="button"
+                    class="btn-primary"
+                    id="raporYenileBtn" disabled>
+                Raporları Yenile
+            </button>
+
+        </div>
+
+        <div class="rapor-ust-bilgi">
+
+            <div>
+
+                <h3>Sistem Performans Raporu</h3>
+
+                <p>Arıza, envanter, bakım ve teknisyen verilerinin genel analizi.</p>
+
+            </div>
+
+            <span id="raporGuncellemeTarihi">
+                Son güncelleme: --
+            </span>
+
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card blue">
+                <h3>Toplam Arıza</h3>
+                <h2 id="raporToplamAriza">--</h2>
+                <p>Kayıtlı arıza talepleri</p>
+            </div>
+
+            <div class="stat-card green">
+                <h3>Tamamlanma Oranı</h3>
+                <h2 id="raporTamamlanmaOrani">--</h2>
+                <p>Çözülen ve kapatılan arızalar</p>
+            </div>
+
+            <div class="stat-card orange">
+                <h3>Devam Eden Arıza</h3>
+                <h2 id="raporDevamEden">--</h2>
+                <p>Henüz tamamlanmamış talepler</p>
+            </div>
+
+            <div class="stat-card blue">
+                <h3>Toplam Cihaz</h3>
+                <h2 id="raporToplamCihaz">--</h2>
+                <p>Envanterde bulunan cihazlar</p>
+            </div>
+
+            <div class="stat-card green">
+                <h3>Bilinen Envanter Maliyeti</h3>
+                <h2 id="raporToplamMaliyet">--</h2>
+                <p>Satın alma bedelleri toplamı</p>
+            </div>
+
+            <div class="stat-card orange">
+                <h3>Toplam Bakım</h3>
+                <h2 id="raporToplamBakim">--</h2>
+                <p>Gerçekleştirilen bakım işlemleri</p>
+            </div>
+
+        </div>
+
+        <div id="raporHataMesaji"
+             class="form-error" hidden></div>
+
+        <div class="rapor-grafik-grid">
+
+            <section class="rapor-kart">
+
+                <h3>Arıza Durum Dağılımı</h3>
+                <p>Taleplerin mevcut durumlarına göre dağılımı</p>
+
+                <div class="rapor-grafik">
+                    <canvas id="arizaDurumGrafik"></canvas>
+                </div>
+
+            </section>
+
+            <section class="rapor-kart">
+
+                <h3>Arıza Kategori Analizi</h3>
+                <p>En sık karşılaşılan arıza kategorileri</p>
+
+                <div class="rapor-grafik">
+                    <canvas id="arizaKategoriGrafik"></canvas>
+                </div>
+
+            </section>
+
+            <section class="rapor-kart rapor-tam-genislik">
+
+                <h3>Aylık Arıza Analizi</h3>
+                <p>Oluşturuldukları aya göre toplam ve tamamlanmış talepler</p>
+
+                <div class="rapor-grafik">
+                    <canvas id="aylikArizaGrafik"></canvas>
+                </div>
+
+            </section>
+
+            <section class="rapor-kart">
+
+                <h3>Cihaz Envanteri Analizi</h3>
+                <p>Cihaz türlerine ve durumlarına göre dağılım</p>
+
+                <div class="rapor-grafik">
+                    <canvas id="envanterTurGrafik"></canvas>
+                </div>
+
+            </section>
+
+            <section class="rapor-kart">
+
+                <h3>Envanter Maliyet Analizi</h3>
+                <p>Cihaz türlerine göre bilinen satın alma maliyetleri</p>
+
+                <div class="rapor-grafik">
+                    <canvas id="envanterMaliyetGrafik"></canvas>
+                </div>
+
+            </section>
+
+            <section class="rapor-kart rapor-tam-genislik">
+
+                <h3>Teknisyen Görev Analizi</h3>
+                <p>Teknisyenlerin devam eden ve sona eren görevleri</p>
+
+                <div class="rapor-grafik">
+                    <canvas id="teknisyenGrafik"></canvas>
+                </div>
+
+            </section>
+
+            <section class="rapor-kart">
+
+                <h3>Bakım Türü Analizi</h3>
+                <p>Gerçekleştirilen bakım işlemlerinin dağılımı</p>
+
+                <div class="rapor-grafik">
+                    <canvas id="bakimTurGrafik"></canvas>
+                </div>
+
+            </section>
+
+            <section class="rapor-kart">
+
+                <h3>Bina Bazlı Arıza Analizi</h3>
+                <p>Kampüs binalarındaki arıza yoğunluğu</p>
+
+                <div class="rapor-grafik">
+                    <canvas id="binaArizaGrafik"></canvas>
+                </div>
+
+            </section>
+
+        </div>
+
+
+<section class="rapor-kart" id="detayliRaporPaneli">
+
+    <div class="detayli-rapor-baslik">
+
+        <div>
+            <h3>Detaylı Rapor Tabloları</h3>
+            <p>Rapor seçiniz ve verileri dışa aktarınız.</p>
+        </div>
+
+        <button type="button"
+                class="btn-primary"
+                id="raporCsvBtn" disabled>
+            CSV Olarak İndir
+        </button>
+
+    </div>
+
+    <div class="rapor-secim-alani">
+
+        <label for="raporSecimi">Rapor Türü</label>
+
+        <select id="raporSecimi">
+
+            <option value="ariza_durum">
+                Arıza Durum Analizi
+            </option>
+
+            <option value="ariza_kategori">
+                Arıza Kategori Analizi
+            </option>
+
+            <option value="aylik_ariza">
+                Aylık Arıza Analizi
+            </option>
+
+            <option value="envanter_tur">
+                Cihaz Envanteri Analizi
+            </option>
+
+            <option value="envanter_maliyet">
+                Envanter Maliyet Analizi
+            </option>
+
+            <option value="teknisyen_performans">
+                Teknisyen Görev Analizi
+            </option>
+
+            <option value="bakim_tur">
+                Bakım Türü Analizi
+            </option>
+
+            <option value="bina_ariza">
+                Bina Bazlı Arıza Analizi
+            </option>
+
+        </select>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="data-table" id="raporDetayTablo">
+
+            <thead id="raporTabloBaslik"></thead>
+
+            <tbody id="raporTabloGovde"></tbody>
+
+        </table>
+
+    </div>
+
+    <p id="raporKayitSayisi">0 kayıt</p>
+
+</section>
+
+
+        <footer class="footer">
+
+            Kampüs Teknik Destek, Ağ Envanteri ve Arıza Yönetim Sistemi
+
+        </footer>
+
+    </main>
+
+ <script src="/static/js/raporlar.js?v=3"></script>
+</body>
+
+</html>
